@@ -40,6 +40,7 @@
                                 'delivered' => 'bg-green-100 text-green-700',
                                 'rejected' => 'bg-red-100 text-red-700',
                                 'dispatched' => 'bg-blue-100 text-blue-700',
+                                'payment_pending' => 'bg-purple-100 text-purple-700',
                                 'placed', 'wholesaler_pending', 'distributor_pending' => 'bg-yellow-100 text-yellow-700',
                                 default => 'bg-gray-100 text-gray-700'
                             };
@@ -54,12 +55,17 @@
                                     </div>
                                 </div>
                                 <span class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest {{ $badgeClass }}">
-                                    {{ str_replace('_', ' ', $o->status) }}
+                                    {{ $o->status_label }}
                                 </span>
                             </div>
                             <div class="flex justify-between items-end">
                                 <div>
                                     <p class="text-xs font-bold text-gray-500">Scheduled: {{ $o->distributor->name }}</p>
+                                    @if($o->status === 'payment_pending')
+                                        <a href="{{ route('stripe.checkout', $o) }}" class="mt-3 inline-flex items-center gap-2 bg-nestle-blue text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-105 transition-all">
+                                            Complete Payment 💳
+                                        </a>
+                                    @endif
                                     <p class="text-[10px] text-gray-400 font-bold mt-1 uppercase">{{ $o->order_date->format('d M, Y') }}</p>
                                 </div>
                                 <div class="text-right">

@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use Illuminate\Http\Request;
+use Stripe\Stripe;
+use Stripe\Checkout\Session;
+
+class StripeController extends Controller
+{
+    public function checkout(Order $order)
+    {
+        Stripe::setApiKey(config('services.stripe.secret'));
+
+        $lineItems = [];
+        foreach ($order->items as $item) {
+            $lineItems[] = [
+                'price_data' => [
+                    'currency' => 'usd', // Adjust currency as needed (e.g., lkr)
+                    'product_data' => [
+                        'name' => $item->product->name,
+                    ],
+                    'unit_amount' => $item->unit_price * 100, // Stripe expects amounts in cents
+                ],
+                'quantity' => $item->quantity,
+            ];
+        }
+
+        $session = Session::create([
+            'payment_method_types' => ['card'],
+            'line_items' => $lineItems,
+            'mode' => 'payment',
+            'success_url' => route('stripe.success', [], true) . "?session_id={CHECKOUT_SESSION_ID}",
+            'cancel_url' => route('stripe.cancel', [], true),
+            'metadata' => [
+                'order_id' => $order->id,
+            ],
+        ]);
+
+        $order->update(['stripe_session_id' => $session->id]);
+
+        return redirect($session->url);
+    }
+
+    public function success(Request $request)
+    {
+        $sessionId = $request->get('session_id');
+        
+        if (!$sessionId) {
+            return redirect()->route('retailer.dashboard')->with('error', 'Invalid payment session.');
+        }
+
+        Stripe::setApiKey(config('services.stripe.secret'));
+        $session = Session::retrieve($sessionId);
+        $orderId = $session->metadata->order_id;
+        $order = Order::findOrFail($orderId);
+
+        if ($session->payment_status === 'paid') {
+            // Update order status based on whether it goes to wholesaler or distributor
+            $status = $order->wholesaler_id ? 'wholesaler_pending' : 'distributor_pending';
+            $order->update(['status' => $status]);
+
+            // Notify next in chain
+            $notifyTarget = $order->wholesaler_id ?: $order->distributor_id;
+            \App\Models\Notification::create([
+                'user_id' => $notifyTarget,
+                'type' => 'order_status',
+                'title' => 'Order Paid & Received',
+                'message' => "Order {$order->order_number} has been paid and is ready for processing.",
+            ]);
+
+            return redirect()->route('retailer.dashboard')->with('success', "Payment successful! Order {$order->order_number} is now being processed.");
+        }
+
+        return redirect()->route('retailer.dashboard')->with('error', 'Payment not completed.');
+    }
+
+    public function cancel()
+    {
+        return redirect()->route('retailer.dashboard')->with('error', 'Payment was cancelled.');
+    }
+}

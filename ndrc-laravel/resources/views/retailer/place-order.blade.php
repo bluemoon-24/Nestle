@@ -84,7 +84,7 @@
                 </div>
 
                 <!-- Desktop Sidebar Cart -->
-                <div class="hidden lg:block lg:col-span-4">
+                <div class="hidden lg:block lg:col-span-4" x-data="{ paymentMethod: 'card' }">
                     <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-2xl sticky top-28 overflow-hidden">
                         <div class="bg-nestle-brown p-8 text-white">
                             <h3 class="text-2xl font-black tracking-tight">Order Summary</h3>
@@ -105,18 +105,41 @@
                                         </div>
                                     </div>
                                 </template>
-                                <div x-show="Object.values(cart).reduce((a, b) => a + b, 0) === 0" class="text-center py-10 opacity-30 select-none text-sm font-bold uppercase tracking-widest">
-                                    Cart is Empty
-                                </div>
                             </div>
                             <div class="pt-6 border-t border-gray-100 flex justify-between items-center bg-nestle-blue/5 p-4 rounded-2xl">
                                 <span class="text-nestle-blue font-bold">Total Amount</span>
                                 <span class="text-2xl font-black text-gray-900">Rs <span x-text="calculateTotal().toLocaleString()"></span></span>
                             </div>
-                            <button type="submit" :disabled="calculateTotal() === 0" :class="calculateTotal() > 0 ? 'bg-nestle-blue' : 'bg-gray-200 cursor-not-allowed'" class="w-full h-16 text-white font-black text-lg rounded-2xl transition-all shadow-lg flex items-center justify-center gap-3">
-                                <span>Send Order Request</span>
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+
+                            <!-- Payment Method Selection -->
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Select Payment Method</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payment_method" value="cash" x-model="paymentMethod" class="sr-only peer">
+                                        <div class="p-3 border-2 border-gray-100 rounded-xl text-center peer-checked:border-nestle-blue peer-checked:bg-nestle-blue/5 transition-all">
+                                            <p class="text-xl mb-1">💵</p>
+                                            <p class="text-[10px] font-black uppercase">Cash (COD)</p>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payment_method" value="card" x-model="paymentMethod" class="sr-only peer">
+                                        <div class="p-3 border-2 border-gray-100 rounded-xl text-center peer-checked:border-nestle-blue peer-checked:bg-nestle-blue/5 transition-all">
+                                            <p class="text-xl mb-1">💳</p>
+                                            <p class="text-[10px] font-black uppercase">Card (Stripe)</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                             <button type="submit" :disabled="calculateTotal() === 0" :class="calculateTotal() > 0 ? 'bg-nestle-blue' : 'bg-gray-200 cursor-not-allowed'" class="w-full h-16 text-white font-black text-lg rounded-2xl transition-all shadow-lg flex items-center justify-center gap-3">
+                                <span x-text="paymentMethod === 'card' ? 'Proceed to Secure Payment' : 'Confirm Cash Order'"></span>
+                                <svg x-show="paymentMethod === 'card'" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M13.911 8.184c-.718 0-1.091.246-1.503.655l-2.455 2.454c-.614.614-.886 1.054-.886 1.745 0 .614.286 1.254.9 1.868.513.513 1.153.8 1.767.8.691 0 1.131-.272 1.745-.886l2.454-2.455c.409-.412.655-.785.655-1.503 0-.69-.245-1.063-.655-1.472l-.25-.25c-.41-.41-.782-.656-1.472-.656h-.3zM20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4V6h16v12z"/></svg>
+                                <svg x-show="paymentMethod === 'cash'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
                             </button>
+                            <div class="flex items-center justify-center gap-2 opacity-40 grayscale mt-4">
+                                <span class="text-[10px] font-bold uppercase tracking-widest">Powered by</span>
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/b/ba/Stripe_Logo%2C_revised_2016.svg" class="h-4" alt="Stripe">
+                            </div>
                         </div>
                     </div>
                 </div>

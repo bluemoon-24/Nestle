@@ -43,14 +43,17 @@ class OrderController extends Controller
                     ];
                 }
 
-                $status = $request->wholesaler_id ? 'wholesaler_pending' : 'distributor_pending';
+                $request->validate([
+                    'payment_method' => 'required|in:cash,card',
+                ]);
 
                 $order = Order::create([
                     'order_number' => $orderNumber,
                     'retailer_id' => $user->id,
                     'wholesaler_id' => $request->wholesaler_id,
                     'distributor_id' => $request->distributor_id,
-                    'status' => $status,
+                    'status' => $request->payment_method === 'card' ? 'payment_pending' : ($request->wholesaler_id ? 'wholesaler_pending' : 'distributor_pending'),
+                    'payment_method' => $request->payment_method,
                     'order_date' => now(),
                     'scheduled_dispatch_date' => now()->addDays(2),
                     'total_amount' => $totalAmount,
@@ -60,24 +63,34 @@ class OrderController extends Controller
                     $order->items()->create($itemData);
                 }
 
-                // Notify next in chain
+                if ($request->payment_method === 'card') {
+                    if ($request->wantsJson() || $request->ajax()) {
+                        return response()->json([
+                            'status' => 'success',
+                            'redirect' => route('stripe.checkout', $order)
+                        ]);
+                    }
+                    return redirect()->route('stripe.checkout', $order);
+                }
+
+                // For Cash, Notify next in chain immediately
                 $notifyTarget = $request->wholesaler_id ?: $request->distributor_id;
                 Notification::create([
                     'user_id' => $notifyTarget,
                     'type' => 'order_status',
-                    'title' => 'New Order Received',
-                    'message' => "New order {$orderNumber} has been placed by {$user->name}",
+                    'title' => 'New Order Received (COD)',
+                    'message' => "New cash order {$orderNumber} has been placed by {$user->name}",
                 ]);
 
                 if ($request->wantsJson() || $request->ajax()) {
-                    return (new OrderResource($order->load(['items.product', 'retailer', 'distributor', 'wholesaler'])))
-                        ->additional([
-                            'status' => 'success',
-                            'message' => 'Order placed successfully'
-                        ]);
+                    return response()->json([
+                        'status' => 'success',
+                        'message' => 'Order placed successfully (Cash on Delivery)',
+                        'redirect' => route('retailer.dashboard')
+                    ]);
                 }
 
-                return redirect()->route('retailer.dashboard')->with('success', "Order {$orderNumber} placed successfully!");
+                return redirect()->route('retailer.dashboard')->with('success', "Order {$orderNumber} placed successfully (Cash on Delivery)!");
             });
         } catch (\Exception $e) {
             if ($request->wantsJson() || $request->ajax()) {
