@@ -105,6 +105,7 @@ Route::middleware('auth')->group(function () {
 
     // Stripe Routes
     Route::get('/payment/checkout/{order}', [\App\Http\Controllers\StripeController::class, 'checkout'])->name('stripe.checkout');
+    Route::post('/payment/process/{order}', [\App\Http\Controllers\StripeController::class, 'processPayment'])->name('stripe.process');
     Route::get('/payment/success', [\App\Http\Controllers\StripeController::class, 'success'])->name('stripe.success');
     Route::get('/payment/cancel', [\App\Http\Controllers\StripeController::class, 'cancel'])->name('stripe.cancel');
 

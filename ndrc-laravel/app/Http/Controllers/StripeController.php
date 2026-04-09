@@ -11,17 +11,28 @@ class StripeController extends Controller
 {
     public function checkout(Order $order)
     {
+        // Only allow checkout if pending payment
+        if ($order->status !== 'payment_pending') {
+            return redirect()->route('retailer.dashboard')->with('error', 'This order cannot be paid for.');
+        }
+
+        // We will show a premium checkout summary page first
+        return view('retailer.checkout', compact('order'));
+    }
+
+    public function processPayment(Order $order)
+    {
         Stripe::setApiKey(config('services.stripe.secret'));
 
         $lineItems = [];
         foreach ($order->items as $item) {
             $lineItems[] = [
                 'price_data' => [
-                    'currency' => 'usd', // Adjust currency as needed (e.g., lkr)
+                    'currency' => 'lkr',
                     'product_data' => [
                         'name' => $item->product->name,
                     ],
-                    'unit_amount' => $item->unit_price * 100, // Stripe expects amounts in cents
+                    'unit_amount' => (int) ($item->unit_price * 100),
                 ],
                 'quantity' => $item->quantity,
             ];
@@ -32,7 +43,7 @@ class StripeController extends Controller
             'line_items' => $lineItems,
             'mode' => 'payment',
             'success_url' => route('stripe.success', [], true) . "?session_id={CHECKOUT_SESSION_ID}",
-            'cancel_url' => route('stripe.cancel', [], true),
+            'cancel_url' => route('stripe.cancel', [], true) . "?order_id=" . $order->id,
             'metadata' => [
                 'order_id' => $order->id,
             ],
@@ -40,7 +51,7 @@ class StripeController extends Controller
 
         $order->update(['stripe_session_id' => $session->id]);
 
-        return redirect($session->url);
+        return redirect()->away($session->url);
     }
 
     public function success(Request $request)
@@ -76,8 +87,12 @@ class StripeController extends Controller
         return redirect()->route('retailer.dashboard')->with('error', 'Payment not completed.');
     }
 
-    public function cancel()
+    public function cancel(Request $request)
     {
+        $orderId = $request->get('order_id');
+        if ($orderId) {
+            return redirect()->route('stripe.checkout', $orderId)->with('error', 'Payment was cancelled. You can try again below.');
+        }
         return redirect()->route('retailer.dashboard')->with('error', 'Payment was cancelled.');
     }
 }

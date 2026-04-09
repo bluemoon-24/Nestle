@@ -84,7 +84,7 @@
                 </div>
 
                 <!-- Desktop Sidebar Cart -->
-                <div class="hidden lg:block lg:col-span-4" x-data="{ paymentMethod: 'card' }">
+                <div class="hidden lg:block lg:col-span-4">
                     <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-2xl sticky top-28 overflow-hidden">
                         <div class="bg-nestle-brown p-8 text-white">
                             <h3 class="text-2xl font-black tracking-tight">Order Summary</h3>
@@ -131,18 +131,31 @@
                                     </label>
                                 </div>
                             </div>
-                             <button type="submit" :disabled="calculateTotal() === 0" :class="calculateTotal() > 0 ? 'bg-nestle-blue' : 'bg-gray-200 cursor-not-allowed'" class="w-full h-16 text-white font-black text-lg rounded-2xl transition-all shadow-lg flex items-center justify-center gap-3">
+                             <button type="submit" :disabled="calculateTotal() === 0" :class="calculateTotal() > 0 ? 'bg-nestle-blue shadow-nestle-blue/30' : 'bg-gray-200 cursor-not-allowed'" class="w-full h-16 text-white font-black text-lg rounded-2xl transition-all shadow-lg flex items-center justify-center gap-3">
                                 <span x-text="paymentMethod === 'card' ? 'Proceed to Secure Payment' : 'Confirm Cash Order'"></span>
                                 <svg x-show="paymentMethod === 'card'" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M13.911 8.184c-.718 0-1.091.246-1.503.655l-2.455 2.454c-.614.614-.886 1.054-.886 1.745 0 .614.286 1.254.9 1.868.513.513 1.153.8 1.767.8.691 0 1.131-.272 1.745-.886l2.454-2.455c.409-.412.655-.785.655-1.503 0-.69-.245-1.063-.655-1.472l-.25-.25c-.41-.41-.782-.656-1.472-.656h-.3zM20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4V6h16v12z"/></svg>
                                 <svg x-show="paymentMethod === 'cash'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
                             </button>
-                            <div class="flex items-center justify-center gap-2 opacity-40 grayscale mt-4">
-                                <span class="text-[10px] font-bold uppercase tracking-widest">Powered by</span>
-                                <img src="https://upload.wikimedia.org/wikipedia/commons/b/ba/Stripe_Logo%2C_revised_2016.svg" class="h-4" alt="Stripe">
-                            </div>
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Mobile Sticky Footer -->
+            <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 p-4 shadow-2xl z-40 transform transition-transform" x-show="calculateTotal() > 0" x-transition:enter="translate-y-full" x-transition:enter-end="translate-y-0">
+                <div class="flex items-center justify-between mb-4 px-2">
+                    <div>
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Payble</p>
+                        <p class="text-xl font-black text-gray-900">Rs <span x-text="calculateTotal().toLocaleString()"></span></p>
+                    </div>
+                    <div class="flex bg-gray-50 rounded-xl p-1 border border-gray-100">
+                        <button type="button" @click="paymentMethod = 'cash'" :class="paymentMethod === 'cash' ? 'bg-white shadow-sm text-nestle-brown' : 'text-gray-400'" class="px-3 py-1.5 rounded-lg text-xs font-black uppercase transition-all">Cash</button>
+                        <button type="button" @click="paymentMethod = 'card'" :class="paymentMethod === 'card' ? 'bg-white shadow-sm text-nestle-blue' : 'text-gray-400'" class="px-3 py-1.5 rounded-lg text-xs font-black uppercase transition-all">Card</button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full h-14 bg-nestle-blue text-white rounded-xl font-black text-sm uppercase tracking-widest shadow-xl shadow-nestle-blue/30">
+                    <span x-text="paymentMethod === 'card' ? 'Pay with Stripe' : 'Confirm Order (COD)'"></span>
+                </button>
             </div>
         </form>
     </div>
@@ -160,12 +173,14 @@ function cartManager() {
             });
         },
         
+        paymentMethod: 'card',
+
         getProduct(id) {
             return this.products[id];
         },
         
         updateQty(id, delta) {
-            let val = parseInt(this.cart[id]) + delta;
+            let val = parseInt(this.cart[id] || 0) + delta;
             if (val < 0) val = 0;
             this.cart[id] = val;
         },
