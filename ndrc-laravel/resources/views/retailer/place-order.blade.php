@@ -14,16 +14,36 @@
                     </ol>
                 </nav>
                 <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight">Product Catalogue</h1>
+                <p class="text-gray-500 mt-2 font-medium">B2B Wholesale Portal — Select bulk cases and cartons below.</p>
             </div>
             
             <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
                 <div class="h-12 w-12 bg-nestle-blue/10 rounded-xl flex items-center justify-center text-nestle-blue">🏢</div>
                 <div>
                     <p class="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">Pricing Mode</p>
-                    <p class="text-nestle-brown font-bold text-sm">Distributor Rates</p>
+                    <p class="text-nestle-brown font-bold text-sm">Distributor Rates (Bulk)</p>
                 </div>
             </div>
         </div>
+
+        <!-- Featured Banner -->
+        <div class="mb-12 rounded-[3rem] overflow-hidden relative h-64 shadow-2xl bg-nestle-blue">
+            <img src="{{ asset('images/catalog-banner.jpg') }}" alt="Nestle Products" class="absolute inset-0 w-full h-full object-cover opacity-60">
+            <div class="absolute inset-0 bg-gradient-to-r from-nestle-blue/80 to-transparent flex flex-col justify-center px-12 text-white">
+                <h2 class="text-3xl font-black mb-2 uppercase tracking-tighter">Supply Chain replenishment</h2>
+                <p class="text-lg font-bold opacity-90 max-w-md">Official B2B fulfillment channel for certified Nestlé Retailers.</p>
+            </div>
+        </div>
+
+        @if(session('error'))
+            <div class="mb-8 p-6 bg-red-600 text-white rounded-[2rem] shadow-xl shadow-red-200 flex items-center gap-4 border-2 border-white/20">
+                <div class="h-12 w-12 bg-white/20 rounded-2xl flex items-center justify-center text-2xl">⚠️</div>
+                <div>
+                    <p class="font-black text-xs uppercase tracking-widest leading-none mb-1">Attention Required</p>
+                    <p class="text-sm font-bold opacity-90">{{ session('error') }}</p>
+                </div>
+            </div>
+        @endif
 
         <form id="orderForm" action="{{ route('orders') }}" method="POST">
             @csrf
@@ -38,45 +58,58 @@
                         @if ($currentCat !== $p->category)
                             @php $currentCat = $p->category; @endphp
                             <div class="flex items-center gap-4 border-b border-gray-200 pb-2 mt-8">
-                                <h2 class="text-lg font-black text-nestle-brown uppercase tracking-tighter">{{ $currentCat }}</h2>
+                                <h2 class="text-lg font-black text-nestle-brown uppercase tracking-tighter">{{ $currentCat }} Hub</h2>
                                 <div class="flex-1 h-px bg-gradient-to-r from-gray-200 to-transparent"></div>
                             </div>
                         @endif
 
-                        <div class="bg-white rounded-[2rem] border border-gray-100 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6 shadow-sm hover:shadow-xl hover:border-nestle-blue/20 transition-all group overflow-hidden relative">
+                        <div class="bg-white rounded-[2rem] border border-gray-100 p-6 flex flex-col sm:flex-row items-center gap-8 shadow-sm hover:shadow-2xl hover:border-nestle-blue/30 transition-all group relative overflow-hidden">
+                            <!-- Stock Indicator Dot -->
+                            <div class="absolute top-4 right-4 flex items-center gap-1.5 px-2 py-1 bg-green-50 rounded-lg">
+                                <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+                                <span class="text-[9px] font-black text-green-700 uppercase tracking-widest">In Stock</span>
+                            </div>
+
                             <!-- Product Icon -->
-                            <div class="h-20 w-20 sm:h-24 sm:w-24 bg-[#F5F3F0] rounded-3xl flex-shrink-0 flex items-center justify-center text-4xl shadow-inner group-hover:scale-105 transition-transform">
+                            <div class="h-24 w-24 bg-gray-50 rounded-3xl flex-shrink-0 flex items-center justify-center text-5xl shadow-inner group-hover:scale-110 transition-transform duration-500">
                                 @switch($p->category)
                                     @case('Dairy') 🥛 @break
                                     @case('Beverages') ☕ @break
                                     @case('Noodles') 🍜 @break
                                     @case('Confectionery') 🍫 @break
                                     @case('Culinary') 🥣 @break
+                                    @case('Cereals') 🥣 @break
+                                    @case('Nutrition') 🤱 @break
                                     @default 📦
                                 @endswitch
                             </div>
 
                             <!-- Details -->
                             <div class="flex-1 text-center sm:text-left">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-nestle-blue transition-colors">{{ $p->name }}</h3>
-                                <div class="mt-2 flex flex-wrap justify-center sm:justify-start items-center gap-2">
-                                    <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-[10px] font-bold uppercase tracking-widest">{{ $p->sku }}</span>
-                                    <span class="px-2 py-1 bg-nestle-blue/5 text-nestle-blue rounded-lg text-[10px] font-bold uppercase tracking-widest">{{ $p->unit }}</span>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-nestle-blue transition-colors">{{ $p->name }}</h3>
+                                <p class="text-xs text-gray-400 mt-2 font-medium">Wholesale SKU: <span class="text-gray-900 font-black">{{ $p->sku }}</span></p>
+                                <div class="mt-4 flex flex-wrap justify-center sm:justify-start items-center gap-3">
+                                    <span class="px-3 py-1 bg-nestle-blue text-white rounded-lg text-[10px] font-black uppercase tracking-widest">Bulk {{ $p->unit }}</span>
+                                    <span class="px-3 py-1 bg-gray-100 text-gray-500 rounded-lg text-[10px] font-black uppercase tracking-widest">Nestlé Lanka PLC</span>
                                 </div>
                             </div>
 
                             <!-- Pricing & Qty -->
-                            <div class="flex flex-col items-center sm:items-end gap-3 min-w-[150px]">
-                                <p class="text-xl font-black text-nestle-brown">Rs {{ number_format($p->price, 2) }}</p>
+                            <div class="flex flex-col items-center sm:items-end gap-4 min-w-[200px]">
+                                <div class="text-right">
+                                    <p class="text-2xl font-black text-nestle-brown leading-none">Rs {{ number_format($p->price, 2) }}</p>
+                                    <p class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1">Per {{ $p->unit }}</p>
+                                </div>
                                 
-                                <div class="flex items-center bg-gray-50 rounded-2xl p-1 border border-gray-100 shadow-inner">
-                                    <button type="button" @click="updateQty({{ $p->id }}, -1)" class="w-10 h-10 rounded-xl flex items-center justify-center text-gray-400 hover:text-nestle-brown hover:bg-white transition-all font-black text-xl">-</button>
+                                <div class="flex items-center bg-gray-900 rounded-2xl p-1 shadow-xl">
+                                    <button type="button" @click="updateQty({{ $p->id }}, -1)" class="w-12 h-12 rounded-xl flex items-center justify-center text-white hover:bg-white/10 transition-all font-black text-2xl">−</button>
                                     <input type="number" 
                                            name="items[{{ $p->id }}][quantity]" 
                                            id="qty_{{ $p->id }}" 
                                            x-model="cart['{{ $p->id }}']"
-                                           class="w-12 text-center bg-transparent border-0 p-0 text-sm font-black text-gray-900 focus:ring-0">
-                                    <button type="button" @click="updateQty({{ $p->id }}, 1)" class="w-10 h-10 rounded-xl flex items-center justify-center text-nestle-blue hover:bg-white transition-all font-black text-xl">+</button>
+                                           class="w-16 text-center bg-transparent border-0 p-0 text-sm font-black text-white focus:ring-0"
+                                           min="0">
+                                    <button type="button" @click="updateQty({{ $p->id }}, 1)" class="w-12 h-12 rounded-xl flex items-center justify-center text-nestle-blue hover:bg-white/10 transition-all font-black text-2xl">+</button>
                                 </div>
                             </div>
                         </div>
@@ -88,7 +121,7 @@
                     <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-2xl sticky top-28 overflow-hidden">
                         <div class="bg-nestle-brown p-8 text-white">
                             <h3 class="text-2xl font-black tracking-tight">Order Summary</h3>
-                            <p class="text-white/60 text-sm mt-1">Direct fulfillment chain.</p>
+                            <p class="text-white/60 text-sm mt-1">Bulk distribution pricing applied.</p>
                         </div>
                         <div class="p-8 space-y-6">
                             <div class="space-y-4 max-h-[40vh] overflow-y-auto no-scrollbar">
@@ -97,7 +130,7 @@
                                         <div class="flex-1">
                                             <p class="text-sm font-black text-gray-900 leading-tight" x-text="getProduct(id).name"></p>
                                             <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">
-                                                <span x-text="qty"></span> x Rs <span x-text="getProduct(id).price.toFixed(2)"></span>
+                                                <span x-text="qty"></span> x <span x-text="getProduct(id).unit"></span>
                                             </p>
                                         </div>
                                         <div class="text-right">
@@ -111,30 +144,9 @@
                                 <span class="text-2xl font-black text-gray-900">Rs <span x-text="calculateTotal().toLocaleString()"></span></span>
                             </div>
 
-                            <!-- Payment Method Selection -->
-                            <div class="space-y-3">
-                                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Select Payment Method</label>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="payment_method" value="cash" x-model="paymentMethod" class="sr-only peer">
-                                        <div class="p-3 border-2 border-gray-100 rounded-xl text-center peer-checked:border-nestle-blue peer-checked:bg-nestle-blue/5 transition-all">
-                                            <p class="text-xl mb-1">💵</p>
-                                            <p class="text-[10px] font-black uppercase">Cash (COD)</p>
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="payment_method" value="card" x-model="paymentMethod" class="sr-only peer">
-                                        <div class="p-3 border-2 border-gray-100 rounded-xl text-center peer-checked:border-nestle-blue peer-checked:bg-nestle-blue/5 transition-all">
-                                            <p class="text-xl mb-1">💳</p>
-                                            <p class="text-[10px] font-black uppercase">Card (Stripe)</p>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                             <button type="submit" :disabled="calculateTotal() === 0" :class="calculateTotal() > 0 ? 'bg-nestle-blue shadow-nestle-blue/30' : 'bg-gray-200 cursor-not-allowed'" class="w-full h-16 text-white font-black text-lg rounded-2xl transition-all shadow-lg flex items-center justify-center gap-3">
-                                <span x-text="paymentMethod === 'card' ? 'Proceed to Secure Payment' : 'Confirm Cash Order'"></span>
-                                <svg x-show="paymentMethod === 'card'" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M13.911 8.184c-.718 0-1.091.246-1.503.655l-2.455 2.454c-.614.614-.886 1.054-.886 1.745 0 .614.286 1.254.9 1.868.513.513 1.153.8 1.767.8.691 0 1.131-.272 1.745-.886l2.454-2.455c.409-.412.655-.785.655-1.503 0-.69-.245-1.063-.655-1.472l-.25-.25c-.41-.41-.782-.656-1.472-.656h-.3zM20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4V6h16v12z"/></svg>
-                                <svg x-show="paymentMethod === 'cash'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                            <button type="submit" :disabled="calculateTotal() === 0" :class="calculateTotal() > 0 ? 'bg-nestle-blue shadow-nestle-blue/30' : 'bg-gray-200 cursor-not-allowed'" class="w-full h-16 text-white font-black text-lg rounded-2xl transition-all shadow-lg flex items-center justify-center gap-3">
+                                <span>Review & Checkout</span>
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
                             </button>
                         </div>
                     </div>
@@ -142,19 +154,15 @@
             </div>
 
             <!-- Mobile Sticky Footer -->
-            <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 p-4 shadow-2xl z-40 transform transition-transform" x-show="calculateTotal() > 0" x-transition:enter="translate-y-full" x-transition:enter-end="translate-y-0">
+            <div class="lg:hidden fixed bottom-12 left-0 right-0 bg-white border-t border-gray-100 p-4 shadow-2xl z-40 transform transition-transform" x-show="calculateTotal() > 0" x-transition:enter="translate-y-full" x-transition:enter-end="translate-y-0">
                 <div class="flex items-center justify-between mb-4 px-2">
                     <div>
-                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Payble</p>
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Bulk Payble</p>
                         <p class="text-xl font-black text-gray-900">Rs <span x-text="calculateTotal().toLocaleString()"></span></p>
                     </div>
-                    <div class="flex bg-gray-50 rounded-xl p-1 border border-gray-100">
-                        <button type="button" @click="paymentMethod = 'cash'" :class="paymentMethod === 'cash' ? 'bg-white shadow-sm text-nestle-brown' : 'text-gray-400'" class="px-3 py-1.5 rounded-lg text-xs font-black uppercase transition-all">Cash</button>
-                        <button type="button" @click="paymentMethod = 'card'" :class="paymentMethod === 'card' ? 'bg-white shadow-sm text-nestle-blue' : 'text-gray-400'" class="px-3 py-1.5 rounded-lg text-xs font-black uppercase transition-all">Card</button>
-                    </div>
                 </div>
-                <button type="submit" class="w-full h-14 bg-nestle-blue text-white rounded-xl font-black text-sm uppercase tracking-widest shadow-xl shadow-nestle-blue/30">
-                    <span x-text="paymentMethod === 'card' ? 'Pay with Stripe' : 'Confirm Order (COD)'"></span>
+                <button type="submit" :disabled="calculateTotal() === 0" class="w-full h-14 bg-nestle-blue text-white rounded-xl font-black text-sm uppercase tracking-widest shadow-xl shadow-nestle-blue/30">
+                    Review Order
                 </button>
             </div>
         </form>
@@ -173,8 +181,6 @@ function cartManager() {
             });
         },
         
-        paymentMethod: 'card',
-
         getProduct(id) {
             return this.products[id];
         },

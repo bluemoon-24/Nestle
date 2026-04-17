@@ -15,11 +15,12 @@ class OrderController extends Controller
 {
     public function placeOrder(Request $request)
     {
+        if (auth()->user()->role !== 'retailer') {
+            return back()->with('error', 'Only retailers are authorized to place bulk orders.');
+        }
+
         $request->validate([
-            'distributor_id' => 'required|exists:users,id',
-            'wholesaler_id' => 'nullable|exists:users,id',
             'items' => 'required|array',
-            'items.*.quantity' => 'required|integer|min:1',
         ]);
 
         try {
@@ -29,9 +30,16 @@ class OrderController extends Controller
                 $totalAmount = 0;
                 $orderItemsData = [];
 
-                foreach ($request->items as $productId => $data) {
+                // Filter out zero quantities and missing data
+                $items = array_filter($request->items, fn($i) => isset($i['quantity']) && (int)$i['quantity'] > 0);
+                
+                if (empty($items)) {
+                    throw new \Exception("Your cart is empty. Please select quantities for the products you wish to order.");
+                }
+
+                foreach ($items as $productId => $data) {
                     $product = Product::findOrFail($productId);
-                    $qty = $data['quantity'];
+                    $qty = (int)$data['quantity'];
                     $subtotal = $product->price * $qty;
                     $totalAmount += $subtotal;
 
@@ -43,17 +51,28 @@ class OrderController extends Controller
                     ];
                 }
 
-                $request->validate([
-                    'payment_method' => 'required|in:cash,card',
-                ]);
+                // Determine Distributor
+                $distributorId = $request->distributor_id ?: ($user->distributor_id ?: \App\Models\User::where('role', 'distributor')
+                    ->where(function($q) use ($user) {
+                        $q->where('territory', $user->territory)
+                          ->orWhere('region', $user->region);
+                    })->first()?->id);
+                
+                if (!$distributorId) {
+                    // Final fallback to any distributor if location-based fails
+                    $distributorId = \App\Models\User::where('role', 'distributor')->first()?->id;
+                }
+
+                if (!$distributorId) {
+                    throw new \Exception("The NDRC network is currently unavailable in your region. Please contact Nestlé support.");
+                }
 
                 $order = Order::create([
                     'order_number' => $orderNumber,
                     'retailer_id' => $user->id,
-                    'wholesaler_id' => $request->wholesaler_id,
-                    'distributor_id' => $request->distributor_id,
-                    'status' => $request->payment_method === 'card' ? 'payment_pending' : ($request->wholesaler_id ? 'wholesaler_pending' : 'distributor_pending'),
-                    'payment_method' => $request->payment_method,
+                    'wholesaler_id' => $request->wholesaler_id ?: $user->wholesaler_id,
+                    'distributor_id' => $distributorId,
+                    'status' => 'payment_pending',
                     'order_date' => now(),
                     'scheduled_dispatch_date' => now()->addDays(2),
                     'total_amount' => $totalAmount,
@@ -63,44 +82,10 @@ class OrderController extends Controller
                     $order->items()->create($itemData);
                 }
 
-                if ($request->payment_method === 'card') {
-                    if ($request->wantsJson() || $request->ajax()) {
-                        return response()->json([
-                            'status' => 'success',
-                            'redirect' => route('stripe.checkout', $order)
-                        ]);
-                    }
-                    return redirect()->route('stripe.checkout', $order);
-                }
-
-                // For Cash, Notify next in chain immediately
-                $notifyTarget = $request->wholesaler_id ?: $request->distributor_id;
-                Notification::create([
-                    'user_id' => $notifyTarget,
-                    'type' => 'order_status',
-                    'title' => 'New Order Received (COD)',
-                    'message' => "New cash order {$orderNumber} has been placed by {$user->name}",
-                ]);
-
-                if ($request->wantsJson() || $request->ajax()) {
-                    return response()->json([
-                        'status' => 'success',
-                        'message' => 'Order placed successfully (Cash on Delivery)',
-                        'redirect' => route('retailer.dashboard')
-                    ]);
-                }
-
-                return redirect()->route('retailer.dashboard')->with('success', "Order {$orderNumber} placed successfully (Cash on Delivery)!");
+                return redirect()->route('order.checkout', $order);
             });
         } catch (\Exception $e) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => $e->getMessage()
-                ], 400);
-            }
-
-            return back()->withErrors(['error' => $e->getMessage()])->withInput();
+            return back()->with('error', $e->getMessage())->withInput();
         }
     }
 
@@ -151,6 +136,10 @@ class OrderController extends Controller
             'message' => "Your order {$order->order_number} is now " . str_replace('_', ' ', $request->status),
         ]);
 
-        return response()->json(['status' => 'success', 'message' => 'Status updated']);
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Status updated']);
+        }
+
+        return back()->with('success', 'Order status updated successfully.');
     }
 }
