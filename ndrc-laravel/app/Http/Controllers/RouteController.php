@@ -51,20 +51,35 @@ class RouteController extends Controller
             }])
             ->get();
 
-        // Prepare waypoints
-        $waypoints = $orders->map(function ($order) {
-            if ($order->retailer->latitude && $order->retailer->longitude) {
-                return $order->retailer->latitude . ',' . $order->retailer->longitude;
-            }
-            return $order->retailer->address;
-        })->toArray();
+        // Group orders by location (lat,lng or address)
+        $groupedOrders = [];
+        foreach ($orders as $order) {
+            $key = $order->retailer->latitude && $order->retailer->longitude 
+                ? $order->retailer->latitude . ',' . $order->retailer->longitude
+                : $order->retailer->address;
+            
+            $groupedOrders[$key][] = $order;
+        }
 
+        $uniqueKeys = array_keys($groupedOrders);
+        
         // Origin is the distributor's location
         $origin = $distributor->latitude && $distributor->longitude 
             ? "{$distributor->latitude},{$distributor->longitude}" 
             : $distributor->address;
 
-        $optimizedData = $this->googleMaps->getOptimizedRoute($origin, $waypoints);
+        // If all orders are at the same location, no need for API
+        if (count($uniqueKeys) <= 1) {
+            return response()->json([
+                'optimized_orders' => $orders,
+                'total_distance' => 0,
+                'total_duration' => 0,
+                'polyline' => '',
+                'legs' => [],
+            ]);
+        }
+
+        $optimizedData = $this->googleMaps->getOptimizedRoute($origin, $uniqueKeys);
 
         if (!$optimizedData) {
             return response()->json(['error' => 'Route optimization failed. Please check if addresses are correct.'], 500);
@@ -73,7 +88,11 @@ class RouteController extends Controller
         // Map the optimized order back to our orders
         $optimizedOrders = [];
         foreach ($optimizedData['waypoint_order'] as $index) {
-            $optimizedOrders[] = $orders[$index];
+            $key = $uniqueKeys[$index];
+            $ordersAtLocation = $groupedOrders[$key];
+            foreach ($ordersAtLocation as $order) {
+                $optimizedOrders[] = $order;
+            }
         }
 
         return response()->json([

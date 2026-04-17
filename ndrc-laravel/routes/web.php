@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\NetworkController;
 use App\Http\Controllers\RouteController;
+use App\Http\Controllers\Distributor\AnalyticsController as DistributorAnalytics;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -129,6 +130,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/distributor/route-optimization', [RouteController::class, 'index'])->name('distributor.route-optimization');
         Route::post('/distributor/route-optimization', [RouteController::class, 'optimize'])->name('distributor.route-optimize');
         Route::post('/distributor/route-save', [RouteController::class, 'store'])->name('distributor.route-save');
+        
+        // Demand & Priority Analytics
+        Route::get('/distributor/demand-analytics', [DistributorAnalytics::class, 'index'])->name('distributor.demand-analytics');
+        Route::get('/api/distributor/demand-trends', [DistributorAnalytics::class, 'getDemandTrends'])->name('api.distributor.demand-trends');
     });
 
     // NESTLE ADMIN ROUTES

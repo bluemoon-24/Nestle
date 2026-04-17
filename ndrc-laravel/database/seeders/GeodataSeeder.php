@@ -52,9 +52,9 @@ class GeodataSeeder extends Seeder
 
         // Add more fake retailers for a better map experience
         $extraRetailers = [
-            ['name' => 'Kollupitiya Stores', 'lat' => 6.9117, 'lng' => 79.8484],
-            ['name' => 'Borella Super', 'lat' => 6.9147, 'lng' => 79.8774],
-            ['name' => 'Havelock Food City', 'lat' => 6.8885, 'lng' => 79.8587],
+            ['name' => 'Kollupitiya Stores', 'lat' => 6.9117, 'lng' => 79.8484, 'territory' => 'Colombo South'],
+            ['name' => 'Borella Super', 'lat' => 6.9147, 'lng' => 79.8774, 'territory' => 'Colombo East'],
+            ['name' => 'Havelock Food City', 'lat' => 6.8885, 'lng' => 79.8587, 'territory' => 'Colombo South'],
         ];
 
         foreach ($extraRetailers as $er) {
@@ -67,6 +67,7 @@ class GeodataSeeder extends Seeder
                 'latitude' => $er['lat'],
                 'longitude' => $er['lng'],
                 'address' => $er['name'] . ', Colombo',
+                'territory' => $er['territory'],
                 'status' => 'active',
             ]);
 

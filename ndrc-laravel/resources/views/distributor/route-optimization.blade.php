@@ -116,15 +116,30 @@
                                 <div class="absolute left-[20px] top-6 bottom-6 w-0.5 bg-gray-100"></div>
 
                                 <template x-for="(order, index) in optimizedData.optimized_orders" :key="order.id">
-                                    <div class="relative flex items-center gap-4 bg-white p-4 rounded-2xl border border-gray-100 group hover:border-nestle-blue/30 transition-all">
-                                        <div class="h-10 w-10 flex-shrink-0 bg-nestle-blue text-white rounded-xl shadow-lg shadow-nestle-blue/20 flex items-center justify-center font-black text-sm z-10 transition-transform group-hover:scale-110" x-text="index + 1"></div>
-                                        <div class="flex-1 min-w-0">
-                                            <p class="text-sm font-black text-gray-900 truncate" x-text="order.retailer.name"></p>
-                                            <p class="text-[10px] font-bold text-gray-400 truncate" x-text="order.retailer.address"></p>
-                                        </div>
-                                        <div class="text-right">
-                                            <p class="text-[10px] font-black text-gray-400 uppercase tracking-tighter" x-text="'STOP ' + (index + 1)"></p>
-                                        </div>
+                                    <div>
+                                        <!-- Only show the stop number for the first order at a location -->
+                                        <div class="relative flex items-center gap-4 bg-white p-4 rounded-2xl border border-gray-100 group hover:border-nestle-blue/30 transition-all"
+                                             :class="index > 0 && order.retailer.id === optimizedData.optimized_orders[index-1].retailer.id ? 'mt-[-1rem] border-t-0 rounded-t-none pt-2 z-0' : 'z-10'">
+                                             
+                                             <div class="h-10 w-10 flex-shrink-0 bg-nestle-blue text-white rounded-xl shadow-lg shadow-nestle-blue/20 flex items-center justify-center font-black text-sm z-10 transition-transform group-hover:scale-110" 
+                                                  x-show="index === 0 || order.retailer.id !== optimizedData.optimized_orders[index-1].retailer.id"
+                                                  x-text="(optimizedData.optimized_orders.slice(0, index + 1).filter((o, i) => i === 0 || o.retailer.id !== optimizedData.optimized_orders[i-1].retailer.id).length)">
+                                             </div>
+                                             <div class="h-10 w-10 flex-shrink-0 flex items-center justify-center" 
+                                                  x-show="index > 0 && order.retailer.id === optimizedData.optimized_orders[index-1].retailer.id">
+                                                 <div class="w-1 h-4 bg-gray-200 rounded-full"></div>
+                                             </div>
+
+                                             <div class="flex-1 min-w-0">
+                                                 <p class="text-sm font-black text-gray-900 truncate" x-text="order.retailer.name"></p>
+                                                 <p class="text-[10px] font-bold text-gray-400 truncate" x-text="order.retailer.address"></p>
+                                                 <p class="text-[9px] font-black text-nestle-blue uppercase mt-1" x-text="'Order #' + order.order_number"></p>
+                                             </div>
+                                             <div class="text-right">
+                                                 <p class="text-[10px] font-black text-gray-400 uppercase tracking-tighter" 
+                                                    x-text="index === 0 || order.retailer.id !== optimizedData.optimized_orders[index-1].retailer.id ? 'STOP ' + (optimizedData.optimized_orders.slice(0, index + 1).filter((o, i) => i === 0 || o.retailer.id !== optimizedData.optimized_orders[i-1].retailer.id).length) : 'SAME STOP'"></p>
+                                             </div>
+                                         </div>
                                     </div>
                                 </template>
                             </div>

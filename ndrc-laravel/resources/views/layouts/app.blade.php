@@ -72,7 +72,8 @@
                             ],
                             'distributor' => [
                                 ['label' => 'Confirmations', 'url' => '/distributor/dashboard'],
-                                ['label' => 'Route Planning 🚚', 'url' => '/distributor/route-optimization']
+                                ['label' => 'Route Planning 🚚', 'url' => '/distributor/route-optimization'],
+                                ['label' => 'Demand Map 🔥', 'url' => '/distributor/demand-analytics']
                             ]
                         ];
                         $links = $roleLinks[auth()->user()->role] ?? [];
