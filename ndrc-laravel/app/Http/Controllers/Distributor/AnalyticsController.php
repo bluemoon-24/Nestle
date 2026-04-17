@@ -41,15 +41,15 @@ class AnalyticsController extends Controller
             ->take(10);
 
         // 2. Territory Demand Aggregation
-        $territoryDemand = User::where('distributor_id', $distributor->id)
-            ->where('role', 'retailer')
+        $territoryDemand = User::where('users.distributor_id', $distributor->id)
+            ->where('users.role', 'retailer')
             ->join('orders', 'users.id', '=', 'orders.retailer_id')
             ->select('users.territory', DB::raw('SUM(orders.total_amount) as total_demand'), DB::raw('COUNT(orders.id) as order_count'))
             ->groupBy('users.territory')
             ->get();
 
         // 3. Heatmap Data (lat, lng, intensity)
-        $heatmapData = Order::where('distributor_id', $distributor->id)
+        $heatmapData = Order::where('orders.distributor_id', $distributor->id)
             ->join('users', 'orders.retailer_id', '=', 'users.id')
             ->select('users.latitude', 'users.longitude', 'orders.total_amount')
             ->whereNotNull('users.latitude')
@@ -70,8 +70,8 @@ class AnalyticsController extends Controller
     {
         $distributor = Auth::user();
         
-        $trends = Order::where('distributor_id', $distributor->id)
-            ->select(DB::raw('DATE(created_at) as date'), DB::raw('SUM(total_amount) as daily_total'))
+        $trends = Order::where('orders.distributor_id', $distributor->id)
+            ->select(DB::raw('DATE(orders.created_at) as date'), DB::raw('SUM(orders.total_amount) as daily_total'))
             ->where('created_at', '>=', now()->subDays(30))
             ->groupBy('date')
             ->orderBy('date')

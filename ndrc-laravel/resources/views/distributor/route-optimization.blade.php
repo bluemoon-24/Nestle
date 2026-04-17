@@ -2,6 +2,20 @@
 
 @section('content')
 <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="routeOptimizer()">
+    <!-- Toast Notification -->
+    <div x-show="toast.show" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-4"
+         class="fixed bottom-10 left-1/2 transform -translate-x-1/2 z-[100] bg-gray-900 text-white px-8 py-4 rounded-2xl shadow-2xl flex items-center gap-4 border border-white/10"
+         style="display: none;">
+        <div class="h-8 w-8 bg-nestle-success/20 rounded-full flex items-center justify-center text-nestle-success">✓</div>
+        <span x-text="toast.message" class="font-black text-sm tracking-tight"></span>
+    </div>
+
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
         <div>
@@ -63,11 +77,13 @@
                 <!-- Pending Orders List -->
                 <div x-show="tab === 'pending'" class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
                     @forelse($orders as $order)
-                    <div class="group relative bg-gray-50 hover:bg-white border border-transparent hover:border-nestle-blue/20 p-4 rounded-2xl transition-all cursor-pointer"
+                    <div data-testid="order-card" 
+                         class="group relative bg-gray-50 hover:bg-white border border-transparent hover:border-nestle-blue/20 p-4 rounded-2xl transition-all cursor-pointer"
                          @click="toggleOrder('{{ $order->id }}', '{{ $order->retailer->address }}', '{{ $order->retailer->latitude }}', '{{ $order->retailer->longitude }}', '{{ $order->retailer->name }}')">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-3">
-                                <div class="h-10 w-10 flex items-center justify-center rounded-xl font-black text-xs transition-colors"
+                                <div data-testid="order-badge"
+                                     class="h-10 w-10 flex items-center justify-center rounded-xl font-black text-xs transition-colors"
                                      :class="isSelected('{{ $order->id }}') ? 'bg-nestle-blue text-white' : 'bg-white text-gray-400 border border-gray-200'">
                                     #{{ $loop->iteration }}
                                 </div>
@@ -183,6 +199,7 @@
             map: null,
             markers: [],
             routeLine: null,
+            toast: { show: false, message: '' },
 
             init() {
                 this.initMap();
@@ -203,7 +220,9 @@
             },
 
             toggleOrder(id, address, lat, lng, name) {
-                const index = this.selectedOrders.findIndex(o => o.id == id);
+                console.log('ALPINE: Toggling Order ID:', id);
+                const orderId = String(id);
+                const index = this.selectedOrders.findIndex(o => String(o.id) === orderId);
                 if (index > -1) {
                     this.selectedOrders.splice(index, 1);
                     this.removeMarker(id);
@@ -215,7 +234,8 @@
             },
 
             isSelected(id) {
-                return this.selectedOrders.some(o => o.id == id);
+                const orderId = String(id);
+                return this.selectedOrders.some(o => String(o.id) === orderId);
             },
 
             addMarker(id, lat, lng, name) {
@@ -395,8 +415,8 @@
                     const data = await response.json();
 
                     if (data.success) {
-                        alert('Route saved successfully!');
-                        window.location.reload();
+                        this.showToast('Route saved successfully!');
+                        setTimeout(() => window.location.reload(), 2000);
                     } else {
                         alert(data.error);
                     }
@@ -404,6 +424,12 @@
                     console.error('Save failed:', error);
                     alert('An error occurred while saving the route.');
                 }
+            },
+
+            showToast(message) {
+                this.toast.message = message;
+                this.toast.show = true;
+                setTimeout(() => this.toast.show = false, 3000);
             },
 
             resetMap() {
