@@ -73,9 +73,12 @@
         <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
             <div class="flex items-center gap-6">
                 <!-- Custom Nestle Lanka NDRC Identity -->
-                <img src="{{ asset('images/ndrc-lanka-logo.png') }}" alt="Nestlé Lanka NDRC" class="h-10">
+                <img src="{{ asset('images/nestle-white.png') }}" alt="Nestlé Lanka NDRC" class="h-10 hover:scale-105 transition-transform">
                 <div class="h-6 w-px bg-white/10 hidden sm:block"></div>
-                <span class="text-xs font-bold tracking-[0.2em] text-white hidden sm:block">NDRC LANKA</span>
+                <div class="hidden lg:flex flex-col">
+                    <span class="text-[10px] font-black tracking-[0.3em] text-white">NDRC LANKA</span>
+                    <span class="text-[8px] font-bold text-accent-blue/60 tracking-[0.2em] uppercase mt-0.5">National Distribution Layer</span>
+                </div>
             </div>
 
             <div class="hidden md:flex items-center gap-12">
@@ -276,12 +279,14 @@
     <footer class="py-24 bg-nestle-dark border-t border-white/5">
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex flex-col md:flex-row justify-between items-center gap-12">
-                <div class="flex items-center gap-4">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4c/Nestl%C3%A9_Logo_2015.png"
-                        alt="Nestlé" class="h-6 brightness-0 invert opacity-30">
-                    <div class="h-6 w-px bg-white/10"></div>
-                    <p class="text-[10px] font-black uppercase text-white/40 tracking-[0.3em]">NDRC National
-                        Distribution Support</p>
+                <div class="flex items-center gap-6">
+                    <img src="{{ asset('images/nestle-white.png') }}"
+                        alt="Nestlé" class="h-12 opacity-60 hover:opacity-100 transition-all duration-500">
+                    <div class="h-8 w-px bg-white/10"></div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase text-white tracking-[0.3em]">NDRC National Support</p>
+                        <p class="text-[8px] font-bold text-gray-600 uppercase tracking-widest mt-1">Institutional Monitoring Framework</p>
+                    </div>
                 </div>
                 <div class="flex gap-10">
                     <a href="{{ route('login') }}"
